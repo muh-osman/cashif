@@ -34,8 +34,8 @@ export default function PartnersPage() {
                   download={offer.file}
                   className={cn(buttonVariants({ variant: "default", size: "lg" }), "w-full cursor-pointer rounded-full bg-[#002623] py-2 text-white hover:bg-[#1a292e]")}
                 >
-                  <Download data-icon="inline-start" />
                   تحميل الكوبون
+                  <Download data-icon="inline-end" />
                 </a>
               </CardFooter>
             </Card>

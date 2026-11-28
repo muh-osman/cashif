@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -621,7 +622,7 @@ export default function ReportsPage() {
   );
 }
 
-function PostInspectionServices({ hasVideo, canAskMojaz, cardId, cardNumber, defaultOpen = false, onNavigate, onInsurance }) {
+function PostInspectionServices({ canAskMojaz, cardId, cardNumber, defaultOpen = false, onNavigate, onInsurance }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
@@ -644,18 +645,6 @@ function PostInspectionServices({ hasVideo, canAskMojaz, cardId, cardNumber, def
               open ? "opacity-100" : "opacity-0"
             )}
           >
-            {hasVideo ? (
-              <div className="flex w-[calc(50%-5px)] sm:w-[calc(25%-8px)]">
-                <ServiceIconBtn
-                  icon={Video}
-                  caption="تسجيل"
-                  label="عرض الفيديو"
-                  iconColor="text-[#34C759]"
-                  iconShape="circle"
-                  onClick={() => onNavigate(`/videos/${cardNumber}`)}
-                />
-              </div>
-            ) : null}
             <div className="flex w-[calc(50%-5px)] sm:w-[calc(25%-8px)]">
               <ServiceIconBtn
                 icon={Shield}
@@ -782,16 +771,43 @@ function CashifReports({ loading, error, cards, cardIdsWithMojazReport, loadingD
               <div dir="ltr" className="grid items-center gap-4 sm:grid-cols-2 sm:gap-0">
                 <div className="flex flex-col items-center justify-center gap-3">
                   <CardMakeImage nameEn={card.carManufacturerNameEn} carImageUrl={card.carImageUrl} />
-                  <Button
-                    size="lg"
-                    dir="ltr"
-                    disabled={loadingDownload[card.id]}
-                    onClick={() => onDownload(card.id, card.includeImage)}
-                    className="cursor-pointer rounded-full bg-[#002623] px-8 py-2 text-white hover:bg-[#1a292e]"
-                  >
-                    {loadingDownload[card.id] ? <Loader2 className="animate-spin" /> : <Download />}
-                    تحميل التقرير
-                  </Button>
+                  {hasVideo ? (
+                    <ButtonGroup aria-label="إجراءات التقرير" className="w-full max-w-full">
+                      <Button
+                        size="lg"
+                        disabled={loadingDownload[card.id]}
+                        onClick={() => onDownload(card.id, card.includeImage)}
+                        className="min-w-0 flex-1 cursor-pointer bg-[#002623] px-3 text-white hover:bg-[#1a292e]"
+                      >
+                        {loadingDownload[card.id] ? (
+                          <Loader2 data-icon="inline-start" className="animate-spin" />
+                        ) : (
+                          <Download data-icon="inline-start" />
+                        )}
+                        تحميل التقرير
+                      </Button>
+                      <ButtonGroupSeparator className="bg-white/40" />
+                      <Button
+                        size="lg"
+                        onClick={() => onNavigate(`/videos/${card.cardNumber}`)}
+                        className="min-w-0 flex-1 cursor-pointer bg-[#002623] px-3 text-white hover:bg-[#1a292e]"
+                      >
+                        <Video data-icon="inline-start" />
+                        عرض الفيديو
+                      </Button>
+                    </ButtonGroup>
+                  ) : (
+                    <Button
+                      size="lg"
+                      dir="ltr"
+                      disabled={loadingDownload[card.id]}
+                      onClick={() => onDownload(card.id, card.includeImage)}
+                      className="cursor-pointer rounded-full bg-[#002623] px-8 py-2 text-white hover:bg-[#1a292e]"
+                    >
+                      {loadingDownload[card.id] ? <Loader2 className="animate-spin" /> : <Download />}
+                      تحميل التقرير
+                    </Button>
+                  )}
                 </div>
 
                 <div dir="rtl" className="overflow-hidden rounded-xl border border-[#002623]/10">
@@ -802,7 +818,6 @@ function CashifReports({ loading, error, cards, cardIdsWithMojazReport, loadingD
               </div>
 
               <PostInspectionServices
-                hasVideo={hasVideo}
                 canAskMojaz={canAskMojaz}
                 cardId={card.id}
                 cardNumber={card.cardNumber}

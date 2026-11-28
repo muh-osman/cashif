@@ -445,7 +445,7 @@ export function FalkMarketerDashboard() {
 
       <Drawer open={termsOpen} onOpenChange={setTermsOpen} showSwipeHandle>
         <DrawerContent className="sm:mx-auto sm:w-[450px] sm:[--drawer-content-width:450px] sm:data-[swipe-axis=y]:inset-x-0">
-          <DrawerHeader className="text-right md:text-right">
+          <DrawerHeader className="pb-4 text-right md:text-right">
             <DrawerTitle className="font-display text-[#002623]">الشروط والأحكام</DrawerTitle>
             <DrawerDescription className="sr-only">الشروط والأحكام</DrawerDescription>
           </DrawerHeader>

@@ -41,8 +41,7 @@ export function FalkTermsContent({ interactive = false }) {
   return (
     <div className="space-y-5 text-right">
       <div>
-        <h2 className="text-xl font-semibold text-[#002623]">الشروط والأحكام:</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#757575]">
+        <p className="text-[15px] leading-relaxed text-[#757575]">
           فكرة التسويق بالعمولة هي فكرة تحت التجربة، وقد تكون قابلة للإيقاف أو التعديل في أي لحظة بناءً على تقييم الأداء ونتائج التجربة. نحرص على تقديم أفضل الحلول بما يتناسب مع أهدافنا المشتركة.
         </p>
       </div>

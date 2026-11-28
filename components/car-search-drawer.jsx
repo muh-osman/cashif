@@ -576,8 +576,12 @@ export function CarSearchDrawer({
             disabled={searching}
             className="w-full cursor-pointer rounded-4xl bg-[#174545] text-white hover:bg-[#174545]/90"
           >
-            {searching ? <Loader2 className="size-5 animate-spin" /> : <Search className="size-5" />}
             بحث
+            {searching ? (
+              <Loader2 data-icon="inline-end" className="size-5 animate-spin" />
+            ) : (
+              <Search data-icon="inline-end" className="size-5" />
+            )}
           </Button>
         </DrawerFooter>
 

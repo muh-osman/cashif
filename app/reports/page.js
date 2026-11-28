@@ -279,7 +279,6 @@ export default function ReportsPage() {
   const [points, setPoints] = useState(null);
   const [cards, setCards] = useState([]);
   const [mojaz, setMojaz] = useState([]);
-  const [videoStatus, setVideoStatus] = useState({});
 
   const [loadingPoints, setLoadingPoints] = useState(true);
   const [loadingCards, setLoadingCards] = useState(true);
@@ -382,32 +381,6 @@ export default function ReportsPage() {
         .reverse(),
     [cards]
   );
-
-  useEffect(() => {
-    if (completedCards.length === 0) return;
-
-    let cancelled = false;
-    const cardNumbers = completedCards.map((card) => card.cardNumber);
-
-    async function checkVideos() {
-      try {
-        const response = await fetch("/api/reports/videos/check", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ card_ids: cardNumbers }),
-        });
-        const data = await response.json().catch(() => ({}));
-        if (!cancelled && response.ok) setVideoStatus(data?.data || {});
-      } catch {
-        // The check is one source. A card can still show video from its own videos array.
-      }
-    }
-
-    checkVideos();
-    return () => {
-      cancelled = true;
-    };
-  }, [completedCards]);
 
   const cardIdsWithMojazReport = useMemo(
     () =>
@@ -635,7 +608,6 @@ export default function ReportsPage() {
           loading={loadingCards}
           error={cardsError}
           cards={completedCards}
-          videoStatus={videoStatus}
           cardIdsWithMojazReport={cardIdsWithMojazReport}
           loadingDownload={loadingDownload}
           onDownload={handleDownloadCard}
@@ -734,7 +706,7 @@ function PostInspectionServices({ hasVideo, canAskMojaz, cardId, cardNumber, def
   );
 }
 
-function CashifReports({ loading, error, cards, videoStatus, cardIdsWithMojazReport, loadingDownload, onDownload, onInsurance, onNavigate }) {
+function CashifReports({ loading, error, cards, cardIdsWithMojazReport, loadingDownload, onDownload, onInsurance, onNavigate }) {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
@@ -782,7 +754,7 @@ function CashifReports({ loading, error, cards, videoStatus, cardIdsWithMojazRep
           { icon: CreditCard, label: "رقم الفحص", value: card.cardNumber },
           { icon: CalendarDays, label: "تاريخ الفحص", value: formatDate(card.createdDate) },
         ];
-        const hasVideo = cardHasVideos(card) || videoStatus?.[String(card.cardNumber)] === true;
+        const hasVideo = cardHasVideos(card);
         const canAskMojaz = !cardIdsWithMojazReport.has(card.id);
 
         return (

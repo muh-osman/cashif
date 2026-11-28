@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import NumberFlow from "@number-flow/react";
-import { Info, Loader2, SaudiRiyal, TrendingUp, UserRound } from "lucide-react";
+import { History, Info, Loader2, SaudiRiyal, TrendingUp, UserRound, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useFalkAccess } from "@/components/falk/falk-access-gate";
 import { FalkCouponImages } from "@/components/falk/coupon-images";
@@ -15,6 +15,7 @@ import { FalkInstructions } from "@/components/falk/instructions";
 import { FalkTermsContent } from "@/components/falk/terms-content";
 import { FalkTop5UsersList } from "@/components/falk/top5-users-list";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Drawer,
@@ -269,19 +270,26 @@ export function FalkMarketerDashboard() {
               </div>
             </div>
 
-            <div className="flex gap-3">
+            <ButtonGroup aria-label="إجراءات الأرباح" className="w-full">
               <Button
+                variant="outline"
                 className={cn(
-                  "flex-1 cursor-pointer rounded-4xl bg-[#174545] text-white hover:bg-[#174545]/90",
+                  "flex-1 cursor-pointer border-[#174545]/30 text-[#174545]",
                   opening && "pointer-events-none"
                 )}
                 aria-busy={opening === "withdraw"}
                 onClick={handleWithdraw}
               >
-                {opening === "withdraw" ? <Loader2 className="h-5 w-5 animate-spin" /> : "سحب الأرباح"}
+                سحب الأرباح
+                {opening === "withdraw" ? (
+                  <Loader2 data-icon="inline-end" className="animate-spin" />
+                ) : (
+                  <Wallet data-icon="inline-end" />
+                )}
               </Button>
               <Link
                 href="/falk/history"
+                data-slot="button"
                 aria-busy={opening === "history"}
                 onClick={(event) => {
                   if (opening) {
@@ -292,13 +300,18 @@ export function FalkMarketerDashboard() {
                 }}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
-                  "flex-1 rounded-4xl border-[#174545]/30 text-[#174545]",
+                  "flex-1 border-[#174545]/30 text-[#174545]",
                   opening && "pointer-events-none"
                 )}
               >
-                {opening === "history" ? <Loader2 className="h-5 w-5 animate-spin" /> : "السجل"}
+                السجل
+                {opening === "history" ? (
+                  <Loader2 data-icon="inline-end" className="animate-spin" />
+                ) : (
+                  <History data-icon="inline-end" />
+                )}
               </Link>
-            </div>
+            </ButtonGroup>
           </CardContent>
         </Card>
 

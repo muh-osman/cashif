@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, LogIn, LogOut, ShoppingCart, MapPin, ExternalLink, Gift, ChevronLeft, Home as HomeIcon, FileText, SaudiRiyal, Handshake, Loader2, Share2, Truck, Phone } from "lucide-react";
@@ -56,7 +56,13 @@ function isReportsPath(pathname) {
     pathname === "/reports" ||
     pathname.startsWith("/reports/") ||
     pathname === "/shipping" ||
-    pathname.startsWith("/shipping/")
+    pathname.startsWith("/shipping/") ||
+    pathname === "/ask-mojaz-report" ||
+    pathname.startsWith("/ask-mojaz-report/") ||
+    pathname === "/pay-mojaz" ||
+    pathname.startsWith("/pay-mojaz/") ||
+    pathname === "/videos" ||
+    pathname.startsWith("/videos/")
   );
 }
 
@@ -72,14 +78,161 @@ function isHomePath(pathname) {
   return pathname === "/";
 }
 
-function MobileNavItem({ icon: Icon, label, isActive, spinning = false }) {
+function FilledHomeIcon({ className }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        fillRule="evenodd"
+        d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8z"
+      />
+    </svg>
+  );
+}
+
+function FilledFileTextIcon({ className }) {
+  const maskId = `file-text-cut-${useId().replace(/:/g, "")}`;
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+    >
+      <mask id={maskId} maskUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="white" />
+        <g fill="none" stroke="black" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+          <path d="M10 9H8" />
+          <path d="M16 13H8" />
+          <path d="M16 17H8" />
+        </g>
+      </mask>
+      <path
+        mask={`url(#${maskId})`}
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+        d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+      />
+    </svg>
+  );
+}
+
+function FilledRiyalIcon({ className }) {
+  const maskId = `riyal-cut-${useId().replace(/:/g, "")}`;
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+    >
+      <mask id={maskId} maskUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="white" />
+        <g
+          fill="none"
+          stroke="black"
+          strokeWidth={1.8 / 0.76}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          transform="translate(12 12) scale(0.76) translate(-12 -12)"
+        >
+          <path d="m20 19.5-5.5 1.2" />
+          <path d="M14.5 4v11.22a1 1 0 0 0 1.242.97L20 15.2" />
+          <path d="m2.978 19.351 5.549-1.363A2 2 0 0 0 10 16V2" />
+          <path d="M20 10 4 13.5" />
+        </g>
+      </mask>
+      <circle cx="12" cy="12" r="11" fill="currentColor" mask={`url(#${maskId})`} />
+    </svg>
+  );
+}
+
+function FilledMenuIcon({ className }) {
+  const maskId = `menu-cut-${useId().replace(/:/g, "")}`;
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+    >
+      <mask id={maskId} maskUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="white" />
+        <g fill="none" stroke="black" strokeWidth="1.67" strokeLinecap="round">
+          <path d="M5.35 7h13.3" />
+          <path d="M5.35 12h13.3" />
+          <path d="M5.35 17h13.3" />
+        </g>
+      </mask>
+      <rect x="2" y="2" width="20" height="20" rx="1.6" fill="currentColor" mask={`url(#${maskId})`} />
+    </svg>
+  );
+}
+
+function FilledHandshakeIcon({ className }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M19.5 13.5l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4V3l1 11h-2z"
+      />
+      <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+      <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+      <path d="m21 3 1 11h-2" />
+      <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+      <path d="M3 4h8" />
+    </svg>
+  );
+}
+
+function MobileNavItem({ icon: Icon, label, isActive, spinning = false, FilledIcon = null }) {
+  const solid = Boolean(FilledIcon) && isActive && !spinning;
+  const iconClassName = `h-6 w-6 shrink-0 text-[#002623] transition-colors duration-200 group-hover:text-[#174545] ${spinning ? "animate-spin" : ""}`;
+
   return (
     <>
       <span className="flex h-8 w-full items-center justify-center">
-        <Icon
-          className={`h-6 w-6 shrink-0 text-[#002623] transition-colors duration-200 group-hover:text-[#174545] ${spinning ? "animate-spin" : ""}`}
-          strokeWidth={isActive ? 2.2 : 1.8}
-        />
+        {solid ? (
+          <FilledIcon className={iconClassName} />
+        ) : (
+          <Icon className={iconClassName} strokeWidth={isActive ? 2.2 : 1.8} />
+        )}
       </span>
       <span
         className={`w-full truncate text-center font-display text-[12px] leading-snug tracking-wide transition-colors duration-200 ${
@@ -361,7 +514,7 @@ export function MobileBottomNav({ initialActive = 2 }) {
                     }}
                     className={`${itemClass} cursor-pointer`}
                   >
-                    <MobileNavItem icon={Icon} label={label} isActive={isHighlighted} />
+                    <MobileNavItem icon={Icon} label={label} isActive={isHighlighted} FilledIcon={FilledMenuIcon} />
                   </button>
                 ) : action === "reports" ? (
                   <button
@@ -377,7 +530,7 @@ export function MobileBottomNav({ initialActive = 2 }) {
                     }}
                     className={`${itemClass} cursor-pointer`}
                   >
-                    <MobileNavItem icon={Icon} label={label} isActive={isHighlighted} />
+                    <MobileNavItem icon={Icon} label={label} isActive={isHighlighted} FilledIcon={FilledFileTextIcon} />
                   </button>
                 ) : action === "falk" ? (
                   <button
@@ -407,6 +560,7 @@ export function MobileBottomNav({ initialActive = 2 }) {
                       label={label}
                       isActive={isHighlighted}
                       spinning={falkChecking}
+                      FilledIcon={FilledHandshakeIcon}
                     />
                   </button>
                 ) : label === "الأسعار" ? (
@@ -423,7 +577,7 @@ export function MobileBottomNav({ initialActive = 2 }) {
                     }}
                     className={`${itemClass} cursor-pointer`}
                   >
-                    <MobileNavItem icon={Icon} label={label} isActive={isHighlighted} />
+                    <MobileNavItem icon={Icon} label={label} isActive={isHighlighted} FilledIcon={FilledRiyalIcon} />
                   </button>
                 ) : (
                   <Link
@@ -434,7 +588,7 @@ export function MobileBottomNav({ initialActive = 2 }) {
                     }}
                     className={itemClass}
                   >
-                    <MobileNavItem icon={Icon} label={label} isActive={isHighlighted} />
+                    <MobileNavItem icon={Icon} label={label} isActive={isHighlighted} FilledIcon={FilledHomeIcon} />
                   </Link>
                 )}
               </li>

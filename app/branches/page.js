@@ -72,8 +72,8 @@ export default function BranchesPage() {
                   rel="noreferrer"
                   className={cn(buttonVariants({ variant: "default", size: "lg" }), "flex-1 rounded-full bg-[#002623] py-2 text-white hover:bg-[#1a292e]")}
                 >
-                  <Navigation data-icon="inline-start" />
                   الموقع
+                  <Navigation data-icon="inline-end" />
                 </a>
                 <a
                   href={`tel:${CONTACT_PHONE}`}

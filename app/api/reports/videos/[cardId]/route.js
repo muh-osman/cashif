@@ -27,42 +27,6 @@ function normalizeVideo(video) {
   };
 }
 
-function addVideos(videosByUrl, videos) {
-  for (const video of videos) {
-    const item = normalizeVideo(video);
-    if (!item) continue;
-
-    const existing = videosByUrl.get(item.video_url);
-    if (!existing) {
-      videosByUrl.set(item.video_url, item);
-      continue;
-    }
-
-    if (!existing.title && item.title) existing.title = item.title;
-    if (!existing.subtitle && item.subtitle) existing.subtitle = item.subtitle;
-  }
-}
-
-async function cardVideos(cookieStore, cardId) {
-  try {
-    const userId = getUserIdFromStore(cookieStore);
-    if (!userId) return [];
-
-    const { unauthorized, response } = await fetchWithAuth(cookieStore, `api/Card/GetCardbyClientId?id=${encodeURIComponent(userId)}`, {
-      method: "POST",
-    });
-
-    if (unauthorized || !response?.ok) return [];
-
-    const data = await response.json().catch(() => null);
-    const card = toList(data).find((item) => String(item?.cardNumber) === String(cardId) || String(item?.id) === String(cardId));
-
-    return Array.isArray(card?.videos) ? card.videos : [];
-  } catch {
-    return [];
-  }
-}
-
 export async function GET(_request, { params }) {
   const cookieStore = await cookies();
 
@@ -76,33 +40,34 @@ export async function GET(_request, { params }) {
     return Response.json({ message: "رقم التقرير مطلوب" }, { status: 400 });
   }
 
-  const videosByUrl = new Map();
-  addVideos(videosByUrl, await cardVideos(cookieStore, cardId));
-  let legacyError = "";
+  const userId = getUserIdFromStore(cookieStore);
+
+  if (!userId) {
+    return Response.json({ message: "لم يتم العثور على حساب المستخدم." }, { status: 400 });
+  }
 
   try {
-    const response = await fetch(`https://cashif.online/back-end/public/api/new-show-videos-links/${encodeURIComponent(cardId)}`, {
-      cache: "no-store",
+    const { unauthorized, response } = await fetchWithAuth(cookieStore, `api/Card/GetCardbyClientId?id=${encodeURIComponent(userId)}`, {
+      method: "POST",
     });
-    const data = await response.json().catch(() => ({}));
 
-    if (response.ok) {
-      addVideos(videosByUrl, Array.isArray(data?.data?.videos) ? data.data.videos : []);
-    } else {
-      legacyError = "تعذر تحميل روابط الفيديو";
+    if (unauthorized) {
+      return Response.json({ message: "سجّل دخولك لعرض الفيديو" }, { status: 401 });
     }
+
+    if (!response?.ok) {
+      return Response.json({ message: "تعذر تحميل الفيديو", success: false }, { status: response?.status || 502 });
+    }
+
+    const data = await response.json().catch(() => null);
+    const card = toList(data).find((item) => String(item?.cardNumber) === String(cardId) || String(item?.id) === String(cardId));
+    const videos = (Array.isArray(card?.videos) ? card.videos : []).map(normalizeVideo).filter(Boolean);
+
+    return Response.json({
+      success: true,
+      data: { videos },
+    });
   } catch (error) {
-    legacyError = error.message || "تعذر تحميل روابط الفيديو";
+    return Response.json({ message: error.message || "تعذر تحميل الفيديو", success: false }, { status: 500 });
   }
-
-  if (videosByUrl.size === 0 && legacyError) {
-    return Response.json({ message: legacyError, success: false }, { status: 502 });
-  }
-
-  return Response.json({
-    success: true,
-    data: {
-      videos: [...videosByUrl.values()],
-    },
-  });
 }
